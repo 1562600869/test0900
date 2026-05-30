@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡坦岛对局记录</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F5ECD7;--bg-deep:#EDE3CE;--card:#FFF8EC;
+  --brown:#5C3D2E;--brown-light:#8B6914;
+  --wheat:#C8A96E;--green:#4A7C59;--red:#B85C38;--blue:#3B6FA0;
+  --text:#3A2A1A;--text-muted:#7A6A5A;--border:#D4C5A9;
+  --shadow:0 2px 8px rgba(92,61,46,0.12);
+  --radius:10px;
+}
+body{
+  font-family:system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse at 20% 50%,rgba(200,169,110,0.15) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 20%,rgba(74,124,89,0.08) 0%,transparent 40%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+header{
+  background:linear-gradient(135deg,var(--brown) 0%,#7A5030 100%);
+  color:#F5ECD7;padding:20px 0;
+  box-shadow:0 4px 16px rgba(92,61,46,0.25);
+  position:relative;overflow:hidden;
+}
+header::before{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20h40M20 0v40' stroke='%23ffffff' stroke-width='0.3' opacity='0.08'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.header-inner{
+  max-width:960px;margin:0 auto;padding:0 24px;position:relative;z-index:1;
+}
+header h1{
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:28px;font-weight:700;letter-spacing:1px;
+  text-shadow:0 2px 4px rgba(0,0,0,0.3);
+}
+header p{font-size:13px;opacity:0.75;margin-top:4px;letter-spacing:0.5px}
+nav{
+  display:flex;gap:0;margin-top:18px;
+}
+nav button{
+  background:rgba(255,255,255,0.08);
+  color:#F5ECD7;border:none;padding:10px 24px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  border-radius:8px 8px 0 0;
+  transition:all 0.25s;letter-spacing:0.5px;
+  font-family:inherit;
+}
+nav button:hover{background:rgba(255,255,255,0.15)}
+nav button.active{
+  background:var(--bg);color:var(--brown);
+  box-shadow:0 -2px 8px rgba(92,61,46,0.1);
+}
+main{
+  max-width:960px;margin:0 auto;padding:24px;
+}
+.tab-content{display:none;animation:fadeIn 0.3s ease}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);margin-bottom:20px;
+  position:relative;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--wheat),var(--green),var(--red));
+  border-radius:var(--radius) var(--radius) 0 0;
+}
+.card-title{
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:18px;font-weight:700;color:var(--brown);
+  margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.card-title .icon{font-size:20px}
+label{display:block;font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:4px}
+input,select{
+  width:100%;padding:10px 12px;
+  border:1.5px solid var(--border);border-radius:6px;
+  font-size:14px;font-family:inherit;
+  background:#fff;color:var(--text);
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+input:focus,select:focus{
+  outline:none;border-color:var(--wheat);
+  box-shadow:0 0 0 3px rgba(200,169,110,0.2);
+}
+.form-row{display:flex;gap:12px;margin-bottom:14px}
+.form-row .form-group{flex:1}
+.form-group{margin-bottom:14px}
+.player-entry{
+  display:flex;gap:10px;align-items:end;
+  margin-bottom:10px;padding:12px;
+  background:var(--bg-deep);border-radius:8px;
+  border:1px solid var(--border);
+  animation:slideIn 0.25s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+.player-entry .form-group{margin-bottom:0;flex:1}
+.player-entry .remove-player{
+  background:none;border:none;color:var(--red);
+  font-size:20px;cursor:pointer;padding:8px;
+  border-radius:4px;transition:background 0.2s;
+  line-height:1;
+}
+.player-entry .remove-player:hover{background:rgba(184,92,56,0.1)}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 20px;border:none;border-radius:8px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  font-family:inherit;transition:all 0.2s;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--brown),#7A5030);
+  color:#F5ECD7;box-shadow:0 2px 6px rgba(92,61,46,0.25);
+}
+.btn-primary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(92,61,46,0.3);
+}
+.btn-secondary{
+  background:var(--bg-deep);color:var(--brown);
+  border:1.5px solid var(--border);
+}
+.btn-secondary:hover{background:var(--border)}
+.btn-danger{
+  background:linear-gradient(135deg,var(--red),#9A4528);
+  color:#fff;box-shadow:0 2px 6px rgba(184,92,56,0.25);
+}
+.btn-danger:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(184,92,56,0.3)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.game-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 20px;
+  margin-bottom:14px;box-shadow:var(--shadow);
+  transition:transform 0.2s,box-shadow 0.2s;
+  position:relative;overflow:hidden;
+}
+.game-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(92,61,46,0.15)}
+.game-card-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:12px;
+}
+.game-card-date{
+  font-family:Georgia,serif;font-size:15px;font-weight:700;
+  color:var(--brown);
+}
+.game-card-meta{display:flex;gap:12px;align-items:center}
+.game-card-meta span{
+  font-size:12px;color:var(--text-muted);
+  background:var(--bg-deep);padding:3px 10px;border-radius:20px;
+}
+.winner-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:linear-gradient(135deg,#FFD700,#E8A800);
+  color:#5C3D2E;font-size:12px;font-weight:700;
+  padding:3px 10px;border-radius:20px;
+  box-shadow:0 1px 4px rgba(255,215,0,0.3);
+}
+.score-bars{display:flex;gap:8px;flex-wrap:wrap}
+.score-bar-item{
+  flex:1;min-width:80px;
+  background:var(--bg-deep);border-radius:6px;
+  padding:10px 12px;text-align:center;
+}
+.score-bar-name{font-size:12px;color:var(--text-muted);margin-bottom:4px}
+.score-bar-value{font-size:20px;font-weight:700;font-family:Georgia,serif}
+.score-bar-item.winner{border:2px solid #E8A800;background:#FFF8EC}
+.empty-state{
+  text-align:center;padding:48px 24px;color:var(--text-muted);
+}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px;opacity:0.4}
+.empty-state p{font-size:14px;line-height:1.6}
+.chart-container{
+  background:#2A1F15;border-radius:var(--radius);
+  padding:24px;position:relative;overflow:hidden;
+}
+.chart-container::before{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:url("data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='0.5' fill='%23ffffff' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.chart-container canvas{display:block;width:100%;position:relative;z-index:1}
+.chart-legend{
+  display:flex;gap:16px;flex-wrap:wrap;
+  margin-top:16px;justify-content:center;
+}
+.legend-item{
+  display:flex;align-items:center;gap:6px;
+  font-size:13px;color:#C8B89A;
+}
+.legend-dot{width:12px;height:12px;border-radius:3px}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;margin-top:16px;
+}
+.stat-card{
+  background:var(--bg-deep);border:1px solid var(--border);
+  border-radius:10px;padding:18px;text-align:center;
+  transition:transform 0.2s;
+}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-value{
+  font-family:Georgia,serif;font-size:32px;font-weight:700;
+  color:var(--brown);line-height:1.2;
+}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:4px;font-weight:600;letter-spacing:0.5px}
+.stat-card.highlight{border-color:var(--wheat);background:linear-gradient(135deg,#FFF8EC,#FFF0D6)}
+.mini-chart-container{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-top:16px;
+}
+.mini-chart-title{
+  font-family:Georgia,serif;font-size:14px;font-weight:700;
+  color:var(--brown);margin-bottom:12px;
+}
+.mini-chart-container canvas{display:block;width:100%}
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--brown);color:#F5ECD7;
+  padding:12px 24px;border-radius:8px;
+  font-size:14px;font-weight:600;
+  box-shadow:0 4px 16px rgba(92,61,46,0.3);
+  z-index:1000;opacity:0;
+  transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+  pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.confirm-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(58,42,26,0.5);z-index:999;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 0.25s;pointer-events:none;
+}
+.confirm-overlay.show{opacity:1;pointer-events:auto}
+.confirm-box{
+  background:var(--card);border-radius:12px;
+  padding:28px 32px;max-width:380px;width:90%;
+  box-shadow:0 8px 32px rgba(92,61,46,0.3);
+  transform:scale(0.9);transition:transform 0.25s;
+}
+.confirm-overlay.show .confirm-box{transform:scale(1)}
+.confirm-box h3{
+  font-family:Georgia,serif;font-size:17px;
+  color:var(--brown);margin-bottom:8px;
+}
+.confirm-box p{font-size:14px;color:var(--text-muted);margin-bottom:20px;line-height:1.5}
+.confirm-box .btn-group{justify-content:flex-end}
+.history-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:16px;
+}
+.history-header h3{
+  font-family:Georgia,serif;font-size:16px;
+  color:var(--brown);font-weight:700;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>🏝️ 卡坦岛对局记录</h1>
+    <p>记录每一局，复盘每一步</p>
+    <nav id="tabNav">
+      <button class="active" data-tab="record">📋 对局记录</button>
+      <button data-tab="chart">📈 得分走势</button>
+      <button data-tab="stats">🏆 玩家战绩</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div id="tab-record" class="tab-content active">
+    <div class="card">
+      <div class="card-title"><span class="icon">✍️</span> 录入对局</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>游戏日期</label>
+          <input type="date" id="gameDate">
+        </div>
+        <div class="form-group">
+          <label>游戏时长（分钟）</label>
+          <input type="number" id="gameDuration" min="10" max="600" value="60" placeholder="60">
+        </div>
+      </div>
+      <div id="playerEntries"></div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="addPlayerBtn">＋ 添加玩家</button>
+      </div>
+      <div class="btn-group" style="margin-top:12px">
+        <button class="btn btn-primary" id="saveGameBtn">💾 保存对局</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="history-header">
+        <div class="card-title" style="margin-bottom:0"><span class="icon">📜</span> 历史记录</div>
+        <button class="btn btn-danger btn-sm" id="deleteLastBtn">🗑️ 删除最后一局</button>
+      </div>
+      <div id="gameList"></div>
+    </div>
+  </div>
+  <div id="tab-chart" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span> 最近10局得分走势</div>
+      <div class="chart-container">
+        <canvas id="scoreChart" height="360"></canvas>
+      </div>
+      <div class="chart-legend" id="chartLegend"></div>
+    </div>
+  </div>
+  <div id="tab-stats" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span class="icon">🏆</span> 玩家战绩查询</div>
+      <div class="form-group">
+        <label>选择玩家</label>
+        <select id="playerSelect">
+          <option value="">-- 请选择玩家 --</option>
+        </select>
+      </div>
+      <div id="statsPanel" style="display:none">
+        <div class="stats-grid">
+          <div class="stat-card highlight">
+            <div class="stat-value" id="statWinRate">-</div>
+            <div class="stat-label">胜率</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statAvgScore">-</div>
+            <div class="stat-label">平均得分</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statMaxScore">-</div>
+            <div class="stat-label">最高得分</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statTotalGames">-</div>
+            <div class="stat-label">参与局数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statWins">-</div>
+            <div class="stat-label">胜利局数</div>
+          </div>
+        </div>
+        <div class="mini-chart-container">
+          <div class="mini-chart-title">📊 各局得分走势</div>
+          <canvas id="miniChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3 id="confirmTitle">确认操作</h3>
+    <p id="confirmMsg">确定要执行此操作吗？</p>
+    <div class="btn-group">
+      <button class="btn btn-secondary btn-sm" id="confirmCancel">取消</button>
+      <button class="btn btn-danger btn-sm" id="confirmOk">确定删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var STORAGE_KEY='catan_games';
+var PLAYER_COLORS=['#B85C38','#4A7C59','#3B6FA0','#C8A96E'];
+
+function loadGames(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}
+  catch(e){return[]}
+}
+function saveGames(games){localStorage.setItem(STORAGE_KEY,JSON.stringify(games))}
+function genId(){return Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
+
+function saveGame(game){
+  var games=loadGames();
+  games.push(game);
+  saveGames(games);
+}
+function deleteLastGame(){
+  var games=loadGames();
+  if(games.length===0)return false;
+  games.pop();
+  saveGames(games);
+  return true;
+}
+function getPlayerStats(name){
+  var games=loadGames();
+  var total=0,wins=0,scores=[],maxScore=0;
+  games.forEach(function(g){
+    var found=null;
+    g.players.forEach(function(p){if(p.name===name)found=p});
+    if(found){
+      total++;
+      if(found.isWinner)wins++;
+      scores.push(found.score);
+      if(found.score>maxScore)maxScore=found.score;
+    }
+  });
+  var avg=total>0?(scores.reduce(function(a,b){return a+b},0)/total).toFixed(1):0;
+  return{total:total,wins:wins,winRate:total>0?((wins/total)*100).toFixed(1):0,avgScore:avg,maxScore:maxScore,scores:scores};
+}
+function getAllPlayerNames(){
+  var games=loadGames();
+  var names=new Set();
+  games.forEach(function(g){g.players.forEach(function(p){names.add(p.name)})});
+  return Array.from(names).sort();
+}
+function getRecentGames(n){
+  var games=loadGames();
+  return games.slice(-n);
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},2200);
+}
+
+var confirmCb=null;
+function showConfirm(title,msg,cb){
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmMsg').textContent=msg;
+  confirmCb=cb;
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+document.getElementById('confirmCancel').onclick=function(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  confirmCb=null;
+};
+document.getElementById('confirmOk').onclick=function(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  if(confirmCb)confirmCb();
+  confirmCb=null;
+};
+
+var playerCount=2;
+function renderPlayerEntries(){
+  var container=document.getElementById('playerEntries');
+  container.innerHTML='';
+  for(var i=0;i<playerCount;i++){
+    var div=document.createElement('div');
+    div.className='player-entry';
+    div.innerHTML=
+      '<div class="form-group"><label>玩家'+(i+1)+'</label><input type="text" class="player-name" placeholder="玩家名称" data-idx="'+i+'"></div>'+
+      '<div class="form-group"><label>得分</label><input type="number" class="player-score" min="0" max="30" placeholder="0" data-idx="'+i+'"></div>'+
+      (playerCount>2?'<button class="remove-player" data-idx="'+i+'" title="移除">×</button>':'');
+    container.appendChild(div);
+  }
+  container.querySelectorAll('.remove-player').forEach(function(btn){
+    btn.onclick=function(){
+      var idx=parseInt(this.getAttribute('data-idx'));
+      var nameInputs=container.querySelectorAll('.player-name');
+      var scoreInputs=container.querySelectorAll('.player-score');
+      var names=[],scores=[];
+      nameInputs.forEach(function(inp,n){
+        if(n!==idx){names.push(inp.value);scores.push(scoreInputs[n].value)}
+      });
+      playerCount--;
+      renderPlayerEntries();
+      var newNames=container.querySelectorAll('.player-name');
+      var newScores=container.querySelectorAll('.player-score');
+      for(var j=0;j<names.length;j++){
+        newNames[j].value=names[j];
+        newScores[j].value=scores[j];
+      }
+    };
+  });
+}
+
+document.getElementById('addPlayerBtn').onclick=function(){
+  if(playerCount>=4){showToast('最多4位玩家');return}
+  playerCount++;
+  renderPlayerEntries();
+};
+
+document.getElementById('saveGameBtn').onclick=function(){
+  var date=document.getElementById('gameDate').value;
+  var durationInput=document.getElementById('gameDuration');
+  var duration=parseInt(durationInput.value);
+  if(!date){showToast('请选择游戏日期');return}
+  if(isNaN(duration)||duration<=0||!Number.isInteger(duration)){
+    showToast('游戏时长必须是正整数');
+    durationInput.style.borderColor='var(--red)';
+    setTimeout(function(){durationInput.style.borderColor=''},1500);
+    return;
+  }
+  var nameInputs=document.querySelectorAll('#playerEntries .player-name');
+  var scoreInputs=document.querySelectorAll('#playerEntries .player-score');
+  var players=[];
+  var valid=true;
+  nameInputs.forEach(function(inp,i){
+    var name=inp.value.trim();
+    var score=parseInt(scoreInputs[i].value);
+    if(!name){valid=false;inp.style.borderColor='var(--red)';setTimeout(function(){inp.style.borderColor=''},1500)}
+    if(isNaN(score)||score<0){valid=false;scoreInputs[i].style.borderColor='var(--red)';setTimeout(function(){scoreInputs[i].style.borderColor=''},1500)}
+    if(name&&!isNaN(score)&&score>=0)players.push({name:name,score:score,isWinner:false});
+  });
+  if(!valid){showToast('请填写完整的玩家信息');return}
+  if(players.length<2){showToast('至少需要2位玩家');return}
+  var maxScore=Math.max.apply(null,players.map(function(p){return p.score}));
+  players.forEach(function(p){p.isWinner=(p.score===maxScore)});
+  var game={id:genId(),date:date,duration:duration,players:players};
+  saveGame(game);
+  showToast('对局已保存！');
+  resetForm();
+  renderGameList();
+  renderChart();
+  updatePlayerSelect();
+};
+
+function resetForm(){
+  document.getElementById('gameDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('gameDuration').value='60';
+  playerCount=2;
+  renderPlayerEntries();
+}
+
+function renderGameList(){
+  var games=loadGames();
+  var container=document.getElementById('gameList');
+  if(games.length===0){
+    container.innerHTML='<div class="empty-state"><div class="empty-icon">🏝️</div><p>还没有对局记录<br>快去录入第一局吧！</p></div>';
+    return;
+  }
+  var html='';
+  for(var i=games.length-1;i>=0;i--){
+    var g=games[i];
+    var winner=g.players.filter(function(p){return p.isWinner})[0];
+    html+='<div class="game-card">';
+    html+='<div class="game-card-header">';
+    html+='<span class="game-card-date">📅 '+g.date+'</span>';
+    html+='<div class="game-card-meta">';
+    html+='<span>⏱ '+g.duration+'分钟</span>';
+    if(winner)html+='<span class="winner-badge">👑 '+winner.name+'</span>';
+    html+='</div></div>';
+    html+='<div class="score-bars">';
+    g.players.forEach(function(p,j){
+      var isW=p.isWinner;
+      html+='<div class="score-bar-item'+(isW?' winner':'')+'">';
+      html+='<div class="score-bar-name">'+p.name+'</div>';
+      html+='<div class="score-bar-value" style="color:'+PLAYER_COLORS[j%4]+'">'+p.score+'</div>';
+      html+='</div>';
+    });
+    html+='</div></div>';
+  }
+  container.innerHTML=html;
+}
+
+document.getElementById('deleteLastBtn').onclick=function(){
+  var games=loadGames();
+  if(games.length===0){showToast('没有可删除的对局');return}
+  var last=games[games.length-1];
+  showConfirm('删除最后一局','确定删除 '+last.date+' 的对局记录吗？此操作不可撤销。',function(){
+    deleteLastGame();
+    showToast('已删除最后一局');
+    renderGameList();
+    renderChart();
+    updatePlayerSelect();
+  });
+};
+
+function renderChart(){
+  var allGames=loadGames();
+  var recent=allGames.slice(-10);
+  var canvas=document.getElementById('scoreChart');
+  var ctx=canvas.getContext('2d');
+  var dpr=window.devicePixelRatio||1;
+  var rect=canvas.parentElement.getBoundingClientRect();
+  var w=rect.width-48;
+  var h=360;
+  canvas.width=w*dpr;
+  canvas.height=h*dpr;
+  canvas.style.width=w+'px';
+  canvas.style.height=h+'px';
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,w,h);
+  if(recent.length===0){
+    ctx.fillStyle='#C8B89A';
+    ctx.font='16px Georgia,serif';
+    ctx.textAlign='center';
+    ctx.fillText('暂无数据，录入对局后显示走势图',w/2,h/2);
+    document.getElementById('chartLegend').innerHTML='';
+    return;
+  }
+  var allNames=new Set();
+  recent.forEach(function(g){g.players.forEach(function(p){allNames.add(p.name)})});
+  var playerList=Array.from(allNames);
+  var playerColorMap={};
+  playerList.forEach(function(name,i){playerColorMap[name]=PLAYER_COLORS[i%4]});
+  var padding={top:30,right:30,bottom:50,left:50};
+  var chartW=w-padding.left-padding.right;
+  var chartH=h-padding.top-padding.bottom;
+  var allScores=[];
+  recent.forEach(function(g){g.players.forEach(function(p){allScores.push(p.score)})});
+  var maxS=Math.max.apply(null,allScores);
+  var minS=Math.min.apply(null,allScores);
+  if(maxS===minS){maxS+=2;minS=Math.max(0,minS-2)}
+  var range=maxS-minS;
+  maxS=maxS+Math.ceil(range*0.15);
+  minS=Math.max(0,minS-Math.ceil(range*0.15));
+  range=maxS-minS;
+  var ySteps=5;
+  ctx.strokeStyle='rgba(200,184,154,0.15)';
+  ctx.lineWidth=1;
+  ctx.font='11px system-ui,sans-serif';
+  ctx.fillStyle='#8A7A6A';
+  ctx.textAlign='right';
+  for(var i=0;i<=ySteps;i++){
+    var y=padding.top+chartH-(i/ySteps)*chartH;
+    var val=minS+(i/ySteps)*range;
+    ctx.beginPath();
+    ctx.moveTo(padding.left,y);
+    ctx.lineTo(w-padding.right,y);
+    ctx.stroke();
+    ctx.fillText(Math.round(val),padding.left-8,y+4);
+  }
+  ctx.textAlign='center';
+  ctx.fillStyle='#8A7A6A';
+  var gameLabels=recent.map(function(g,i){return'第'+(allGames.length-recent.length+i+1)+'局'});
+  var xStep=recent.length>1?chartW/(recent.length-1):0;
+  recent.forEach(function(g,i){
+    var x=recent.length>1?padding.left+i*xStep:padding.left+chartW/2;
+    ctx.fillText(gameLabels[i],x,h-padding.bottom+20);
+  });
+  playerList.forEach(function(name){
+    var color=playerColorMap[name];
+    var points=[];
+    recent.forEach(function(g,i){
+      var found=g.players.filter(function(p){return p.name===name})[0];
+      var x=recent.length>1?padding.left+i*xStep:padding.left+chartW/2;
+      if(found){
+        var y=padding.top+chartH-((found.score-minS)/range)*chartH;
+        points.push({x:x,y:y,score:found.score});
+      }else{
+        points.push(null);
+      }
+    });
+    var hasPoints=points.some(function(p){return p!==null});
+    if(hasPoints){
+      ctx.strokeStyle=color;
+      ctx.lineWidth=2.5;
+      ctx.lineJoin='round';
+      ctx.lineCap='round';
+      var segmentStart=-1;
+      for(var k=0;k<points.length;k++){
+        if(points[k]!==null&&segmentStart===-1){
+          segmentStart=k;
+          ctx.beginPath();
+          ctx.moveTo(points[k].x,points[k].y);
+        }else if(points[k]!==null&&segmentStart>=0){
+          ctx.lineTo(points[k].x,points[k].y);
+        }else if(points[k]===null&&segmentStart>=0){
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(points[segmentStart].x,padding.top+chartH);
+          for(var m=segmentStart;m<k;m++){
+            if(points[m]!==null)ctx.lineTo(points[m].x,points[m].y);
+          }
+          ctx.lineTo(points[k-1].x,padding.top+chartH);
+          ctx.closePath();
+          var grad=ctx.createLinearGradient(0,padding.top,0,padding.top+chartH);
+          grad.addColorStop(0,color.replace(')',',0.15)').replace('rgb','rgba'));
+          grad.addColorStop(1,'rgba(0,0,0,0)');
+          ctx.fillStyle=grad;
+          ctx.fill();
+          segmentStart=-1;
+        }
+      }
+      if(segmentStart>=0){
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(points[segmentStart].x,padding.top+chartH);
+        for(var n=segmentStart;n<points.length;n++){
+          if(points[n]!==null)ctx.lineTo(points[n].x,points[n].y);
+        }
+        ctx.lineTo(points[points.length-1].x,padding.top+chartH);
+        ctx.closePath();
+        var grad2=ctx.createLinearGradient(0,padding.top,0,padding.top+chartH);
+        grad2.addColorStop(0,color.replace(')',',0.15)').replace('rgb','rgba'));
+        grad2.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=grad2;
+        ctx.fill();
+      }
+      points.forEach(function(p){
+        if(p===null)return;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,5,0,Math.PI*2);
+        ctx.fillStyle=color;
+        ctx.fill();
+        ctx.strokeStyle='#2A1F15';
+        ctx.lineWidth=2;
+        ctx.stroke();
+        ctx.fillStyle='#F5ECD7';
+        ctx.font='bold 11px system-ui,sans-serif';
+        ctx.textAlign='center';
+        ctx.fillText(p.score,p.x,p.y-12);
+      });
+    }
+  });
+  var legendHtml='';
+  playerList.forEach(function(name){
+    legendHtml+='<div class="legend-item"><span class="legend-dot" style="background:'+playerColorMap[name]+'"></span>'+name+'</div>';
+  });
+  document.getElementById('chartLegend').innerHTML=legendHtml;
+}
+
+function updatePlayerSelect(){
+  var names=getAllPlayerNames();
+  var sel=document.getElementById('playerSelect');
+  var current=sel.value;
+  sel.innerHTML='<option value="">-- 请选择玩家 --</option>';
+  names.forEach(function(n){
+    var opt=document.createElement('option');
+    opt.value=n;opt.textContent=n;
+    sel.appendChild(opt);
+  });
+  if(names.indexOf(current)>=0)sel.value=current;
+  if(sel.value)renderPlayerStats(sel.value);
+}
+
+function renderPlayerStats(name){
+  if(!name){document.getElementById('statsPanel').style.display='none';return}
+  document.getElementById('statsPanel').style.display='block';
+  var stats=getPlayerStats(name);
+  document.getElementById('statWinRate').textContent=stats.winRate+'%';
+  document.getElementById('statAvgScore').textContent=stats.avgScore;
+  document.getElementById('statMaxScore').textContent=stats.maxScore;
+  document.getElementById('statTotalGames').textContent=stats.total;
+  document.getElementById('statWins').textContent=stats.wins;
+  renderMiniChart(name);
+}
+
+function renderMiniChart(name){
+  var games=loadGames();
+  var scores=[];
+  games.forEach(function(g){
+    var found=g.players.filter(function(p){return p.name===name})[0];
+    if(found)scores.push(found.score);
+  });
+  var canvas=document.getElementById('miniChart');
+  var ctx=canvas.getContext('2d');
+  var dpr=window.devicePixelRatio||1;
+  var rect=canvas.parentElement.getBoundingClientRect();
+  var w=rect.width-40;
+  var h=180;
+  canvas.width=w*dpr;
+  canvas.height=h*dpr;
+  canvas.style.width=w+'px';
+  canvas.style.height=h+'px';
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,w,h);
+  if(scores.length===0){
+    ctx.fillStyle='#7A6A5A';
+    ctx.font='14px system-ui,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('暂无数据',w/2,h/2);
+    return;
+  }
+  var barW=Math.min(40,Math.max(16,(w-40)/scores.length-4));
+  var totalBarW=scores.length*(barW+4)-4;
+  var startX=(w-totalBarW)/2;
+  var maxS=Math.max.apply(null,scores);
+  maxS=Math.max(maxS,1);
+  var padding_top=20;
+  var chartH=h-padding_top-30;
+  scores.forEach(function(s,i){
+    var x=startX+i*(barW+4);
+    var barH=Math.max(2,(s/maxS)*chartH);
+    var y=padding_top+chartH-barH;
+    var grad=ctx.createLinearGradient(x,y,x,padding_top+chartH);
+    grad.addColorStop(0,'#B85C38');
+    grad.addColorStop(1,'#C8A96E');
+    ctx.fillStyle=grad;
+    var r=Math.min(4,barW/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.lineTo(x+barW-r,y);
+    ctx.quadraticCurveTo(x+barW,y,x+barW,y+r);
+    ctx.lineTo(x+barW,padding_top+chartH);
+    ctx.lineTo(x,padding_top+chartH);
+    ctx.lineTo(x,y+r);
+    ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.fill();
+    ctx.fillStyle='#5C3D2E';
+    ctx.font='bold 11px system-ui,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(s,x+barW/2,y-6);
+    ctx.fillStyle='#7A6A5A';
+    ctx.font='10px system-ui,sans-serif';
+    ctx.fillText('第'+(i+1)+'局',x+barW/2,h-8);
+  });
+}
+
+document.getElementById('playerSelect').onchange=function(){
+  renderPlayerStats(this.value);
+};
+
+document.querySelectorAll('#tabNav button').forEach(function(btn){
+  btn.onclick=function(){
+    document.querySelectorAll('#tabNav button').forEach(function(b){b.classList.remove('active')});
+    btn.classList.add('active');
+    var tab=btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-content').forEach(function(tc){tc.classList.remove('active')});
+    document.getElementById('tab-'+tab).classList.add('active');
+    if(tab==='chart')setTimeout(renderChart,50);
+    if(tab==='stats'){updatePlayerSelect();var sel=document.getElementById('playerSelect');if(sel.value)renderMiniChart(sel.value)}
+  };
+});
+
+window.addEventListener('resize',function(){
+  var activeTab=document.querySelector('.tab-content.active');
+  if(activeTab&&activeTab.id==='tab-chart')renderChart();
+  if(activeTab&&activeTab.id==='tab-stats'&&document.getElementById('playerSelect').value)renderMiniChart(document.getElementById('playerSelect').value);
+});
+
+function init(){
+  document.getElementById('gameDate').value=new Date().toISOString().split('T')[0];
+  renderPlayerEntries();
+  renderGameList();
+  renderChart();
+  updatePlayerSelect();
+}
+init();
+</script>
+</body>
+</html>
